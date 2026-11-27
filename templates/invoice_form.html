@@ -18,7 +18,7 @@
         {% else %}{{ field }}{% endif %}{{ field.errors }}
         {% if field.name == 'invoice_file' %}<p class="field-help">PDF, JPG, atau PNG. Maksimal 10 MB.</p>
         {% if attachment %}<p class="field-help">Tersimpan: <a href="{% url 'invoice_attachment' invoice.pk %}">{{ attachment.filename }}</a>. {% if not payment_locked %}Pilih file baru untuk mengganti.{% endif %}</p>{% endif %}{% endif %}
-        {% if field.name == 'total_rp' %}<p class="field-help">Nominal lengkap, misalnya 500.000.000. Invoice baru otomatis muncul di Payment.</p>{% endif %}
+        {% if field.name == 'total_rp' %}<p class="field-help">Nominal lengkap, misalnya 500.000.000. Invoice baru otomatis muncul di Payment Invoice.</p>{% endif %}
       </div>{% endif %}{% endfor %}
     </div>
   </section>

@@ -4,7 +4,7 @@
 <nav class="tabs" aria-label="Jenis master">{% for kind,label in kinds %}
   <a href="?tab={{ kind }}" {% if tab == kind %}aria-current="page"{% endif %}>{{ label }}</a>
 {% endfor %}</nav>
-{% if tab == 'product' %}<p class="help-callout">Isi pemakaian paten bersama nama produk. Estimasi barang jadi = total yard alokasi ÷ pemakaian paten (yard/pcs), dibulatkan ke pcs terdekat. Patokan khusus per bahan, jika sudah ada, tetap menjadi acuan bahan tersebut.</p>{% endif %}
+{% if tab == 'product' %}<p class="help-callout">Isi pemakaian paten bersama nama produk. Estimasi barang jadi = total yard alokasi ÷ pemakaian paten (yard/pcs), dibulatkan ke pcs terdekat. Patokan khusus per bahan, jika sudah ada, tetap menjadi acuan bahan tersebut. <a href="{% url 'cmt_rates' %}">Kelola tarif produksi CMT</a>.</p>{% endif %}
 {% if request.user.role == 'purchasing' %}
 <form method="post" class="inline-form panel" data-submit-form>{% csrf_token %}
   <input type="hidden" name="kind" value="{{ tab }}">
@@ -18,7 +18,7 @@
 <section class="panel {% if request.user.role == 'purchasing' %}section-gap{% endif %}"><div class="table-wrap"><table><thead><tr><th>Nama</th>{% if tab == 'product' %}<th class="num">Pemakaian Paten (yard/pcs)</th>{% endif %}<th>Status</th>
   {% if tab == 'material' %}<th class="num">Harga per Yard (Rp)</th>{% endif %}{% if request.user.role == 'purchasing' %}<th>Ubah</th>{% endif %}</tr></thead><tbody>
   {% for item in items %}<tr><td>{{ item.name }}</td>
-  {% if tab == 'product' %}<td class="num">{% if item.product_usage %}{{ item.product_usage.usage_yard_per_pcs|precise }}{% else %}Belum diisi{% endif %}<small class="cell-note"><a href="{% url 'material_usage' %}?product={{ item.pk }}">Patokan khusus per bahan</a></small></td>{% endif %}
+  {% if tab == 'product' %}<td class="num">{% if item.product_usage %}{{ item.product_usage.usage_yard_per_pcs|precise }}{% else %}Belum diisi{% endif %}<small class="cell-note"><a href="{% url 'material_usage' %}?product={{ item.pk }}">Patokan khusus per bahan</a> · <a href="{% url 'cmt_rates' %}?product={{ item.pk }}">Tarif produksi CMT</a></small></td>{% endif %}
   <td>{% if item.active %}Aktif{% else %}Nonaktif{% endif %}</td>
   {% if tab == 'material' %}<td class="num">{% if item.price_per_yard %}{{ item.price_per_yard|indo }}{% else %}Belum diisi{% endif %}</td>{% endif %}
   {% if request.user.role == 'purchasing' %}<td><div class="row-actions master-actions">

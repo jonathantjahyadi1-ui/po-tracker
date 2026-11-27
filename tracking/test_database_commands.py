@@ -107,6 +107,8 @@ class ResetTrialDataTests(TestCase):
         self.assertEqual(snapshot(self.all_models), before)
 
     def test_reset_preserves_accounts_masters_and_standards_and_backup_restores_all_data(self):
+        timestamp = timezone.now().replace(microsecond=123)
+        VendorRefund.objects.update(created_at=timestamp)
         before = snapshot(self.all_models)
         preserved = snapshot(PRESERVED_MODELS)
         with TemporaryDirectory() as folder:
@@ -121,6 +123,7 @@ class ResetTrialDataTests(TestCase):
             self.assertEqual(self.user.user_permissions.count(), 1)
             call_command('loaddata', str(backup), stdout=StringIO())
             self.assertEqual(json.loads(snapshot(self.all_models)), json.loads(before))
+            self.assertEqual(VendorRefund.objects.get().created_at, timestamp)
 
     def test_failure_midway_rolls_back_all_deletions(self):
         before = snapshot(self.all_models)

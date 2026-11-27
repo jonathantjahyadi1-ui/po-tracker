@@ -29,3 +29,5 @@ jobs:
       - run: pip install -r requirements.txt
       - run: python manage.py makemigrations --check --dry-run
       - run: python manage.py test tracking
+      - run: node --check static/cmt.js
+      - run: node scripts/test_cmt_preview.cjs

@@ -1,9 +1,9 @@
 {% extends 'base.html' %}{% load tracker l10n %}
 {% block content %}
-<div class="page-head"><div><h1>Payment</h1><p>Tagihan invoice vendor, cicilan, dan bukti pembayaran.</p></div>
+<div class="page-head"><div><h1>Payment Invoice</h1><p>Tagihan invoice vendor, cicilan, dan bukti pembayaran.</p></div>
   {% if not filter_error %}<a class="button" href="{% url 'payment_export' %}{% if filter_query %}?{{ filter_query }}{% endif %}">Download Data</a>{% endif %}
 </div>
-<form method="get" class="payment-filters" aria-label="Filter Payment">
+<form method="get" class="payment-filters" aria-label="Filter Payment Invoice">
   <div class="field"><label for="payment-search">Nomor invoice / vendor</label><input id="payment-search" type="search" name="q" value="{{ filters.q }}" placeholder="Cari invoice atau vendor"></div>
   <div class="field"><label for="payment-status">Status</label><select id="payment-status" name="status"><option value="">Semua status</option>{% for value,label in statuses %}<option value="{{ value }}" {% if filters.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
   <fieldset class="payment-period"><legend>Periode Invoice</legend>
@@ -26,5 +26,5 @@
   <td><div class="row-actions"><a class="button small" href="{% url 'payment_detail' invoice.pk %}">Lihat Detail</a>{% if can_pay and invoice.payment.status_key == 'unpaid' or can_pay and invoice.payment.status_key == 'dicicil' %}<a class="button small primary" href="{% url 'payment_create' invoice.pk %}">Bayar</a>{% endif %}</div></td>
 </tr>{% empty %}<tr><td class="empty" colspan="9">Tidak ada invoice yang sesuai. Invoice baru akan muncul setelah disimpan Purchasing.</td></tr>{% endfor %}
 </tbody></table></div></section>
-{% if page_obj.has_other_pages %}<nav class="pagination section-gap" aria-label="Halaman Payment">{% if page_obj.has_previous %}<a class="button small" href="?{{ filter_query }}&amp;page={{ page_obj.previous_page_number }}">Sebelumnya</a>{% endif %}<span>Halaman {{ page_obj.number }} dari {{ page_obj.paginator.num_pages }}</span>{% if page_obj.has_next %}<a class="button small" href="?{{ filter_query }}&amp;page={{ page_obj.next_page_number }}">Berikutnya</a>{% endif %}</nav>{% endif %}
+{% if page_obj.has_other_pages %}<nav class="pagination section-gap" aria-label="Halaman Payment Invoice">{% if page_obj.has_previous %}<a class="button small" href="?{{ filter_query }}&amp;page={{ page_obj.previous_page_number }}">Sebelumnya</a>{% endif %}<span>Halaman {{ page_obj.number }} dari {{ page_obj.paginator.num_pages }}</span>{% if page_obj.has_next %}<a class="button small" href="?{{ filter_query }}&amp;page={{ page_obj.next_page_number }}">Berikutnya</a>{% endif %}</nav>{% endif %}
 {% endblock %}

@@ -3,7 +3,7 @@ import re
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 from django.db.models import Q
-from django.db.models.functions import Lower
+from django.db.models.functions import Lower, Round
 from django.utils import timezone
 
 
@@ -156,6 +156,150 @@ class InvoicePayment(Dated):
         ]
         indexes = [
             models.Index(fields=['invoice', 'payment_date'], name='invoice_payment_date_idx')
+        ]
+
+
+class CmtRate(Dated):
+    product = models.ForeignKey(Master, on_delete=models.PROTECT, related_name='cmt_rates')
+    cmt = models.ForeignKey(Master, on_delete=models.PROTECT, related_name='production_rates')
+    effective_from = models.DateField()
+    price = models.DecimalField(max_digits=16, decimal_places=2)
+
+    class Meta:
+        ordering = ['product__name', 'cmt__name', '-effective_from']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['product', 'cmt', 'effective_from'], name='cmt_rate_effective_unique'
+            ),
+            models.CheckConstraint(condition=Q(price__gt=0), name='cmt_rate_positive'),
+        ]
+
+
+class CmtReceipt(Dated):
+    date = models.DateField()
+    product = models.ForeignKey(Master, on_delete=models.PROTECT, related_name='cmt_receipts')
+    cmt = models.ForeignKey(Master, on_delete=models.PROTECT, related_name='production_receipts')
+    quantity = models.PositiveIntegerField()
+    price = models.DecimalField(max_digits=16, decimal_places=2)
+    total = models.DecimalField(max_digits=16, decimal_places=2)
+    recorded_by = models.ForeignKey(User, on_delete=models.PROTECT, related_name='+')
+    version = models.PositiveIntegerField(default=1)
+    request_id = models.CharField(max_length=64, unique=True)
+    fingerprint = models.CharField(max_length=64)
+    cancelled_at = models.DateTimeField(null=True, blank=True)
+    cancelled_by = models.ForeignKey(
+        User, on_delete=models.PROTECT, related_name='+', null=True, blank=True
+    )
+    cancellation_reason = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ['-date', '-pk']
+        constraints = [
+            models.CheckConstraint(condition=Q(quantity__gt=0), name='cmt_receipt_qty_positive'),
+            models.CheckConstraint(condition=Q(price__gt=0), name='cmt_receipt_price_positive'),
+            models.CheckConstraint(
+                condition=Q(total=Round(models.F('quantity') * models.F('price'), precision=2)),
+                name='cmt_receipt_total_matches',
+            ),
+        ]
+        indexes = [models.Index(fields=['cmt', 'date'], name='cmt_receipt_date_idx')]
+
+
+class CmtBill(Dated):
+    class Status(models.TextChoices):
+        UNPAID = 'unpaid', 'Belum Lunas'
+        PAID = 'paid', 'Lunas'
+        CANCELLED = 'cancelled', 'Dibatalkan'
+
+    number = models.CharField(max_length=60, unique=True)
+    cmt = models.ForeignKey(Master, on_delete=models.PROTECT, related_name='production_bills')
+    cmt_name = models.CharField(max_length=160)
+    date_from = models.DateField()
+    date_to = models.DateField()
+    parent = models.ForeignKey(
+        'self', on_delete=models.PROTECT, related_name='supplements', null=True, blank=True
+    )
+    status = models.CharField(max_length=9, choices=Status.choices, default=Status.UNPAID)
+    quantity = models.PositiveBigIntegerField()
+    total = models.DecimalField(max_digits=16, decimal_places=2)
+    note = models.TextField(blank=True)
+    recorded_by = models.ForeignKey(User, on_delete=models.PROTECT, related_name='+')
+    request_id = models.CharField(max_length=64, unique=True)
+    fingerprint = models.CharField(max_length=64)
+    cancelled_at = models.DateTimeField(null=True, blank=True)
+    cancelled_by = models.ForeignKey(
+        User, on_delete=models.PROTECT, related_name='+', null=True, blank=True
+    )
+    cancellation_reason = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ['-date_to', '-pk']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['cmt', 'date_from', 'date_to'],
+                condition=Q(parent__isnull=True) & ~Q(status='cancelled'),
+                name='cmt_bill_active_main_unique',
+            ),
+            models.CheckConstraint(
+                condition=Q(date_from__lte=models.F('date_to')), name='cmt_bill_period_valid'
+            ),
+            models.CheckConstraint(condition=Q(total__gt=0), name='cmt_bill_total_positive'),
+            models.CheckConstraint(condition=Q(quantity__gt=0), name='cmt_bill_qty_positive'),
+            models.CheckConstraint(
+                condition=Q(status__in=['unpaid', 'paid', 'cancelled']), name='cmt_bill_status'
+            ),
+        ]
+        indexes = [models.Index(fields=['date_to', 'date_from'], name='cmt_bill_period_idx')]
+
+    @property
+    def kind_label(self):
+        return 'Tagihan Tambahan' if self.parent_id else 'Tagihan Utama'
+
+
+class CmtBillItem(models.Model):
+    bill = models.ForeignKey(CmtBill, on_delete=models.PROTECT, related_name='items')
+    receipt = models.ForeignKey(CmtReceipt, on_delete=models.PROTECT, related_name='bill_items')
+    active = models.BooleanField(default=True)
+    date = models.DateField()
+    product_name = models.CharField(max_length=160)
+    quantity = models.PositiveIntegerField()
+    price = models.DecimalField(max_digits=16, decimal_places=2)
+    total = models.DecimalField(max_digits=16, decimal_places=2)
+
+    class Meta:
+        ordering = ['date', 'pk']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['receipt'], condition=Q(active=True), name='cmt_receipt_one_active_bill'
+            ),
+            models.UniqueConstraint(fields=['bill', 'receipt'], name='cmt_bill_receipt_unique'),
+            models.CheckConstraint(condition=Q(quantity__gt=0), name='cmt_item_qty_positive'),
+            models.CheckConstraint(condition=Q(price__gt=0), name='cmt_item_price_positive'),
+            models.CheckConstraint(
+                condition=Q(total=Round(models.F('quantity') * models.F('price'), precision=2)),
+                name='cmt_item_total_matches',
+            ),
+        ]
+
+
+class CmtPayment(Dated):
+    bill = models.OneToOneField(CmtBill, on_delete=models.PROTECT, related_name='payment')
+    date = models.DateField()
+    amount = models.DecimalField(max_digits=16, decimal_places=2)
+    recorded_by = models.ForeignKey(User, on_delete=models.PROTECT, related_name='+')
+    request_id = models.CharField(max_length=64, unique=True)
+    fingerprint = models.CharField(max_length=64)
+    proof_filename = models.CharField(max_length=180)
+    proof_content_type = models.CharField(max_length=40)
+    proof_size = models.PositiveIntegerField()
+    proof_content = models.BinaryField()
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=Q(amount__gt=0), name='cmt_payment_positive'),
+            models.CheckConstraint(
+                condition=Q(proof_size__gt=0), name='cmt_payment_proof_required'
+            ),
         ]
 
 

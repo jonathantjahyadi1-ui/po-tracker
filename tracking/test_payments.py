@@ -422,7 +422,7 @@ class PaymentTests(TestCase):
         self.assertFalse(InvoicePayment.objects.exists())
         self.assertEqual(payment_summary(self.invoice).paid, 0)
 
-    def test_read_endpoints_reject_posts_and_sidebar_payment_is_last(self):
+    def test_read_endpoints_reject_posts_and_sidebar_has_both_payment_menus(self):
         self.client.force_login(self.director)
         for name, args in (
             ('payment_list', []),
@@ -432,7 +432,8 @@ class PaymentTests(TestCase):
             self.assertEqual(self.client.post(reverse(name, args=args)).status_code, 405)
         html = self.client.get(reverse('payment_list')).content.decode()
         nav = html.split('<nav aria-label="Navigasi utama">')[1].split('</nav>')[0]
-        self.assertTrue(nav.rstrip().endswith('>Payment</a>'))
+        self.assertIn('>Payment Invoice</a>', nav)
+        self.assertTrue(nav.rstrip().endswith('>Payment CMT</a>'))
 
     def test_filter_and_export_positions_history_numeric_dates_and_durable_links(self):
         self.pay(payment_date=self.today - timedelta(days=1))

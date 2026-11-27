@@ -1,0 +1,11 @@
+{% extends 'base.html' %}{% load tracker %}
+{% block content %}
+<div class="page-head"><div><a class="back" href="{% url 'cmt_bill_detail' bill.pk %}">Detail Tagihan CMT</a><h1>Catat Pelunasan</h1><p>{{ bill.number }} · {{ bill.cmt_name }} · {{ bill.date_from|date:'d M Y' }}–{{ bill.date_to|date:'d M Y' }}</p></div></div>
+{% include 'partials/cmt_tabs.html' %}
+<section class="panel form-section"><p>Total qty: <strong>{{ bill.quantity|indo }} pcs</strong> · Nominal pelunasan: <strong>Rp {{ bill.total|indo }}</strong> · {{ bill.get_status_display }}</p><p>Pelunasan penuh satu kali. Pastikan transfer dan rincian tagihan sudah sesuai.</p><a href="{% url 'cmt_bill_detail' bill.pk %}">Lihat rincian penerimaan</a></section>
+<form method="post" enctype="multipart/form-data" class="panel form-section section-gap" data-submit-form>{% csrf_token %}
+{% include 'partials/cmt_form_fields.html' %}
+<p class="field-help">Bukti wajib PDF, JPG, atau PNG, maksimal 5 MB. Tanggal bayar tidak boleh setelah hari ini di WIB. Jika simpan gagal, pilih ulang bukti sebelum mencoba lagi.</p>
+<div class="form-actions"><button class="button primary" type="submit">Simpan pelunasan</button><a class="button" href="{% url 'cmt_bill_detail' bill.pk %}">Kembali</a></div>
+</form>
+{% endblock %}

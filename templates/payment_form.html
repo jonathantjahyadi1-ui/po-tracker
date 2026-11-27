@@ -1,6 +1,6 @@
 {% extends 'base.html' %}{% load tracker l10n %}
 {% block content %}
-<div class="page-head"><div><a class="back" href="{% url 'payment_detail' invoice.pk %}">Detail Payment</a><h1>Bayar {{ invoice.nomor }}</h1><p>{{ invoice.vendor.name }} · Tanggal invoice {{ invoice.tanggal|date:'d M Y' }}</p></div></div>
+<div class="page-head"><div><a class="back" href="{% url 'payment_detail' invoice.pk %}">Detail Payment Invoice</a><h1>Bayar {{ invoice.nomor }}</h1><p>{{ invoice.vendor.name }} · Tanggal invoice {{ invoice.tanggal|date:'d M Y' }}</p></div></div>
 <section class="panel form-section">{% include 'partials/payment_summary.html' %}</section>
 <form method="post" enctype="multipart/form-data" class="panel form-section section-gap payment-form" data-payment-form data-submit-form data-remaining="{{ summary.remaining|unlocalize }}">
   {% csrf_token %}{{ form.remaining_seen }}{{ form.request_id }}

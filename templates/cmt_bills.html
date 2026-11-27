@@ -1,0 +1,21 @@
+{% extends 'base.html' %}{% load tracker %}
+{% block content %}
+<div class="page-head"><div><h1>{{ title }}</h1><p>Tagihan jasa produksi, status terkini, dan pelunasan per CMT.</p></div>{% if request.user.role == 'purchasing' %}<a class="button primary" href="{% url 'cmt_bill_new' %}">Buat Tagihan</a>{% endif %}</div>
+{% include 'partials/cmt_tabs.html' %}
+<form method="get" class="payment-filters" aria-label="Filter histori CMT">
+{{ form.non_field_errors }}
+<div class="field"><label for="{{ form.period.id_for_label }}">Periode</label>{{ form.period }}{{ form.period.errors }}</div>
+<div class="field"><label for="{{ form.date_from.id_for_label }}">Tanggal mulai</label>{{ form.date_from }}{{ form.date_from.errors }}</div>
+<div class="field"><label for="{{ form.date_to.id_for_label }}">Tanggal akhir</label>{{ form.date_to }}{{ form.date_to.errors }}</div>
+<div class="field"><label for="{{ form.cmt.id_for_label }}">CMT (termasuk nonaktif)</label>{{ form.cmt }}{{ form.cmt.errors }}</div>
+<div class="field"><label for="{{ form.status.id_for_label }}">Status</label>{{ form.status }}{{ form.status.errors }}</div>
+<button class="button primary" type="submit">Terapkan</button><a href="{% if section == 'history' %}{% url 'cmt_history' %}{% else %}{% url 'cmt_bills' %}{% endif %}">Reset</a>
+</form>
+{% if filters.date_from and filters.date_to %}<p><strong>Rentang aktif: {{ filters.date_from|date:'d M Y' }}–{{ filters.date_to|date:'d M Y' }} (WIB)</strong></p>{% endif %}
+<p class="field-help">Tagihan yang periodenya beririsan ikut tampil dengan nilai utuh. Total mengikuti seluruh tagihan aktif yang cocok, termasuk halaman berikutnya. Gunakan <a href="{% url 'cmt_receipts' %}">Penerimaan CMT</a> untuk tanggal terima yang tepat.</p>
+<section class="panel form-section section-gap" aria-label="Ringkasan seluruh hasil">{% include 'partials/cmt_totals.html' %}</section>
+<section class="panel section-gap"><div class="table-wrap"><table><thead><tr><th>Nomor Tagihan</th><th>CMT</th><th>Periode</th><th class="num">Total Qty</th><th class="num">Total Invoice</th><th>Status</th><th>Tanggal Bayar</th><th>Aksi</th></tr></thead><tbody>
+{% for bill in page_obj %}<tr><td><a class="ref" href="{% url 'cmt_bill_detail' bill.pk %}">{{ bill.number }}</a><small class="cell-note">{{ bill.kind_label }}</small></td><td>{{ bill.cmt_name }}</td><td>{{ bill.date_from|date:'d M Y' }}–{{ bill.date_to|date:'d M Y' }}</td><td class="num">{{ bill.quantity|indo }} pcs</td><td class="num">Rp {{ bill.total|indo }}</td><td><span class="status payment-{{ bill.status }}">{{ bill.get_status_display }}</span></td><td>{{ bill.payment.date|date:'d M Y'|default:'—' }}</td><td><a href="{% url 'cmt_bill_detail' bill.pk %}">Lihat Detail</a></td></tr>
+{% empty %}<tr><td colspan="8" class="empty">Tidak ada tagihan CMT yang sesuai dengan periode, CMT, dan status yang dipilih.</td></tr>{% endfor %}
+</tbody></table></div></section>{% include 'partials/cmt_pagination.html' %}
+{% endblock %}

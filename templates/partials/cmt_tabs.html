@@ -1,0 +1,5 @@
+<nav class="tabs" aria-label="Payment CMT">
+  <a href="{% url 'cmt_receipts' %}" {% if section == 'receipts' %}aria-current="page"{% endif %}>Penerimaan CMT</a>
+  <a href="{% url 'cmt_bills' %}" {% if section == 'bills' %}aria-current="page"{% endif %}>Tagihan CMT</a>
+  <a href="{% url 'cmt_history' %}" {% if section == 'history' %}aria-current="page"{% endif %}>Histori</a>
+</nav>

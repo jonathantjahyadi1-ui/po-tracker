@@ -51,7 +51,7 @@ def main():
 
         response = payment_list(request('/payment/'))
         assert response.status_code == 200, role
-        assert b'>Payment</a>' in response.content
+        assert b'>Payment Invoice</a>' in response.content
         checked += 1
         for pk in ids:
             assert payment_detail(request(f'/payment/{pk}/'), pk).status_code == 200, role

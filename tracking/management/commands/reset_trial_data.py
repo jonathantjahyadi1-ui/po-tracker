@@ -2,6 +2,7 @@ import hashlib
 import json
 import os
 from collections import Counter
+from datetime import datetime
 from itertools import chain
 from pathlib import Path
 
@@ -9,12 +10,17 @@ from django.apps import apps
 from django.conf import settings
 from django.core import serializers
 from django.core.management.base import BaseCommand, CommandError
+from django.core.serializers.json import DjangoJSONEncoder
 from django.db import connection, transaction
 
 from tracking import models
 
 # Children first. PROTECT and database foreign keys remain enabled throughout.
 TRANSACTION_MODELS = (
+    models.CmtPayment,
+    models.CmtBillItem,
+    models.CmtBill,
+    models.CmtReceipt,
     models.VendorRefund,
     models.FabricDefectItem,
     models.FabricDefect,
@@ -36,13 +42,22 @@ TRANSACTION_MODELS = (
     models.Invoice,
     models.Log,
 )
-PRESERVED_MODELS = (models.User, models.Master, models.MaterialUsage)
+PRESERVED_MODELS = (models.User, models.Master, models.MaterialUsage, models.CmtRate)
+
+
+class BackupEncoder(DjangoJSONEncoder):
+    def default(self, value):
+        if isinstance(value, datetime):
+            # Audit timestamps must survive a backup/restore without losing microseconds.
+            return value.isoformat().replace('+00:00', 'Z')
+        return super().default(value)
 
 
 def snapshot(model_list):
     return serializers.serialize(
         'json',
         chain.from_iterable(model.objects.order_by('pk').iterator() for model in model_list),
+        cls=BackupEncoder,
     )
 
 
@@ -121,6 +136,8 @@ class Command(BaseCommand):
             raise CommandError(f'Backup gagal; tidak ada data dihapus: {error}') from error
 
         for model in TRANSACTION_MODELS:
+            if model is models.CmtBill:
+                model.objects.filter(parent__isnull=False).delete()
             model.objects.all().delete()
         if snapshot(PRESERVED_MODELS) != preserved:
             raise CommandError('Data yang dipertahankan berubah. Seluruh reset dibatalkan.')

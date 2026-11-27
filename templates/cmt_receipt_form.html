@@ -1,0 +1,14 @@
+{% extends 'base.html' %}{% load tracker static %}
+{% block content %}
+<div class="page-head"><div><a class="back" href="{% url 'cmt_receipts' %}">Penerimaan CMT</a><h1>{{ title }}</h1><p>Pilih tanggal, produk, CMT, dan qty untuk melihat tarif serta total biaya.</p></div></div>
+{% include 'partials/cmt_tabs.html' %}
+<form method="post" class="panel form-section" data-submit-form data-cmt-receipt data-preview-url="{% url 'cmt_receipt_price' %}" data-receipt-id="{{ receipt.pk|default:'' }}">{% csrf_token %}
+{% include 'partials/cmt_form_fields.html' %}
+<input type="hidden" name="preview" value="{{ preview.token|default:'' }}" data-cmt-token>
+<div class="payment-preview section-gap" aria-live="polite"><span>Harga produksi per pcs: <strong data-cmt-price>{% if preview %}Rp {{ preview.price|indo }}{% else %}—{% endif %}</strong></span><span>Total biaya: <strong data-cmt-total>{% if preview %}Rp {{ preview.total|indo }}{% else %}—{% endif %}</strong></span></div>
+<p class="field-help" data-cmt-error role="status">Harga mengikuti tanggal terima. Koreksi qty saja tetap memakai harga yang sudah tersimpan.</p>
+<p><a href="{% url 'cmt_rates' %}">Kelola tarif produksi di Master Produk</a></p>
+<div class="form-actions"><button class="button" type="submit" name="action" value="preview">Tinjau nominal</button><button class="button primary" type="submit" name="action" value="save" data-cmt-save {% if not preview %}disabled{% endif %}>Simpan penerimaan</button><a class="button" href="{% url 'cmt_receipts' %}">Kembali</a></div>
+</form>
+<script src="{% static 'cmt.js' %}" defer></script>
+{% endblock %}

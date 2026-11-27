@@ -34,7 +34,8 @@
     {% if request.user.role == 'admin' %}
     <a href="{% url 'accounts' %}" {% if active == 'accounts' %}aria-current="page"{% endif %}>Akun</a>
     {% endif %}
-    <a href="{% url 'payment_list' %}" {% if active == 'payment' %}aria-current="page"{% endif %}>Payment</a>
+    <a href="{% url 'payment_list' %}" {% if active == 'payment' %}aria-current="page"{% endif %}>Payment Invoice</a>
+    <a href="{% url 'cmt_bills' %}" {% if active == 'payment_cmt' %}aria-current="page"{% endif %}>Payment CMT</a>
   </nav>
   <div class="side-bottom">
     <strong>{{ request.user.username }}</strong>

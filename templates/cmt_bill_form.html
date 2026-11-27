@@ -1,0 +1,14 @@
+{% extends 'base.html' %}{% load tracker %}
+{% block content %}
+<div class="page-head"><div><a class="back" href="{% url 'cmt_bills' %}">Tagihan CMT</a><h1>Buat Tagihan CMT</h1><p>Penerimaan Belum Ditagihkan dalam rentang inklusif akan diambil otomatis.</p></div></div>
+{% include 'partials/cmt_tabs.html' %}
+<form method="post" class="panel form-section" data-submit-form>{% csrf_token %}
+{% include 'partials/cmt_form_fields.html' %}
+{% if preview %}<section class="section-gap" aria-label="Pratinjau tagihan"><h2>{% if preview.parent %}Tagihan Tambahan{% else %}Tagihan Utama{% endif %} · {{ preview.cmt.name }}</h2>
+{% if preview.parent %}<p>Mengacu ke <a href="{% url 'cmt_bill_detail' preview.parent.pk %}">{{ preview.parent.number }}</a>. Hanya penerimaan baru yang belum ditagihkan disertakan.</p>{% endif %}
+{% include 'partials/cmt_items.html' with items=preview.rows %}
+<p class="payment-preview">Total qty: <strong>{{ preview.quantity|indo }} pcs</strong> · Total invoice: <strong>Rp {{ preview.total|indo }}</strong></p>
+<input type="hidden" name="preview" value="{{ preview.token }}"><p>Tinjau rincian dan total di atas sebelum menyimpan.</p></section>{% endif %}
+<div class="form-actions"><button class="button" type="submit" name="action" value="preview">Tinjau penerimaan</button>{% if preview %}<button class="button primary" type="submit" name="action" value="save">Simpan tagihan</button>{% endif %}<a class="button" href="{% url 'cmt_bills' %}">Kembali</a></div>
+</form>
+{% endblock %}

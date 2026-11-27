@@ -94,7 +94,7 @@ def payment_list(request):
         request,
         'payment_list.html',
         {
-            'title': 'Payment',
+            'title': 'Payment Invoice',
             'active': 'payment',
             'page_obj': page,
             'filters': filters,
@@ -120,7 +120,7 @@ def payment_detail(request, pk):
         request,
         'payment_detail.html',
         {
-            'title': f'Payment · {invoice.nomor}',
+            'title': f'Payment Invoice · {invoice.nomor}',
             'active': 'payment',
             'invoice': invoice,
             'summary': summary,

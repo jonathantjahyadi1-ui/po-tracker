@@ -73,7 +73,7 @@ unduh serta penggantian lampiran tersedia pada invoice. Purchasing mengisi dan
 melakukan ACC, Direktur melihat serta mengunduh, dan Admin mengelola akun serta
 melihat riwayat. Hak akses juga diperiksa pada server.
 
-Menu **Payment** menampilkan tagihan langsung dari invoice. Purchasing wajib
+Menu **Payment Invoice** menampilkan tagihan langsung dari invoice. Purchasing wajib
 mengisi total tagihan positif; format seperti `500.000.000` didukung. Semua role
 dapat melihat posisi, riwayat, bukti, dan mengunduh Excel dua sheet. Hanya Direktur
 dapat mencatat **Lunas/Cicil**, dengan bukti wajib per transaksi. Admin dapat
@@ -81,6 +81,14 @@ membuat akun **Accounting** untuk akses baca dan rekap. Status pembayaran berdir
 sendiri dari penyelesaian PO. Invoice lama ditandai **Perlu rekonsiliasi** sampai
 posisi pembayaran dapat diverifikasi. Detail migrasi `0009`, backup lokal, serta
 hasil dan batas verifikasi tersedia di [Payment Invoice](docs/PAYMENT_INVOICE.md).
+
+Menu **Payment CMT** mencatat penerimaan barang jadi beserta biaya jasa produksinya.
+Purchasing mengatur tarif per produk, CMT, dan tanggal efektif di
+**Master → Produk → Tarif produksi CMT**, lalu mencatat penerimaan dan membuat
+tagihan dengan pratinjau. Penerimaan terlambat untuk periode yang sudah ditagihkan
+masuk ke Tagihan Tambahan. Hanya Direktur dapat mencatat pelunasan penuh dengan
+bukti wajib. Panduan alur, migrasi `0014`, dan pengujian tersedia di
+[Payment CMT](docs/PAYMENT_CMT.md).
 
 Fitur **BS di CMT dan Refund Vendor** mengikuti PRD v1.1. Purchasing mengisi
 **Master → Bahan → Harga per Yard (Rp)** sebelum mencatat BS. BS mengurangi yard

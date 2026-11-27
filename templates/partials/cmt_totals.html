@@ -1,0 +1,2 @@
+{% load tracker %}
+<dl class="payment-totals"><div><dt>Total qty</dt><dd>{{ totals.quantity|default:0|indo }} pcs</dd></div><div><dt>Total invoice</dt><dd>Rp {{ totals.total|default:0|indo }}</dd></div><div><dt>Total belum dibayar</dt><dd>Rp {{ totals.unpaid|default:0|indo }}</dd></div></dl>

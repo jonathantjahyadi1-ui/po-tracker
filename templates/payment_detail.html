@@ -1,6 +1,6 @@
 {% extends 'base.html' %}{% load tracker %}
 {% block content %}
-<div class="page-head"><div><a class="back" href="{% url 'payment_list' %}">Payment</a><h1>{{ invoice.nomor }}</h1><p>{{ invoice.vendor.name }} · Tanggal invoice {{ invoice.tanggal|date:'d M Y' }}</p></div>
+<div class="page-head"><div><a class="back" href="{% url 'payment_list' %}">Payment Invoice</a><h1>{{ invoice.nomor }}</h1><p>{{ invoice.vendor.name }} · Tanggal invoice {{ invoice.tanggal|date:'d M Y' }}</p></div>
 <div class="row-actions">{% if attachment %}<a class="button" href="{% url 'invoice_attachment' invoice.pk %}">Unduh invoice</a>{% endif %}{% if can_pay %}<a class="button primary" href="{% url 'payment_create' invoice.pk %}">Bayar</a>{% endif %}</div></div>
 {% if invoice.dibatalkan %}<p class="help-callout">Invoice dibatalkan.</p>{% endif %}
 <section class="panel form-section" aria-label="Posisi pembayaran">{% include 'partials/payment_summary.html' %}</section>

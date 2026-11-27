@@ -1,0 +1,15 @@
+{% extends 'base.html' %}{% load tracker %}
+{% block content %}
+<div class="page-head"><div><a class="back" href="{% url 'master' %}?tab=product">Master Produk</a><h1>Tarif Produksi CMT</h1><p>Tarif per produk dan CMT mengikuti tanggal Berlaku Mulai. Penerimaan lama tetap memakai harga tersimpan.</p></div><a class="button" href="{% url 'cmt_receipts' %}">Penerimaan CMT</a></div>
+{% if request.user.role == 'purchasing' %}
+<form method="post" class="panel form-section" data-submit-form>{% csrf_token %}
+<h2>{% if rate %}Ubah tarif{% else %}Tambah tarif{% endif %}</h2>
+{% if rate %}<input type="hidden" name="id" value="{{ rate.pk }}">{% endif %}
+{% include 'partials/cmt_form_fields.html' %}
+<div class="form-actions"><button class="button primary" type="submit">Simpan tarif</button>{% if rate %}<a class="button" href="{% url 'cmt_rates' %}">Batal ubah</a>{% endif %}</div>
+</form>{% endif %}
+<section class="panel section-gap"><div class="panel-head"><h2>Daftar tarif</h2><a href="{% url 'cmt_rates' %}">Semua produk</a></div><div class="table-wrap"><table><thead><tr><th>Produk</th><th>CMT</th><th>Berlaku Mulai</th><th class="num">Harga per pcs</th><th></th></tr></thead><tbody>
+{% for item in page_obj %}<tr><td>{{ item.product.name }}</td><td>{{ item.cmt.name }}</td><td>{{ item.effective_from|date:'d M Y' }}</td><td class="num">Rp {{ item.price|indo }}</td><td>{% if request.user.role == 'purchasing' and item.product.active and item.cmt.active %}<a href="?edit={{ item.pk }}">Ubah</a>{% endif %}</td></tr>{% empty %}<tr><td colspan="5" class="empty">Belum ada tarif produksi untuk pilihan ini.</td></tr>{% endfor %}
+</tbody></table></div></section>
+{% include 'partials/cmt_pagination.html' %}
+{% endblock %}

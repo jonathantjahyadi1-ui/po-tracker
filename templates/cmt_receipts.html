@@ -1,0 +1,11 @@
+{% extends 'base.html' %}{% load tracker %}
+{% block content %}
+<div class="page-head"><div><h1>Penerimaan CMT</h1><p>Barang jadi yang diterima dan biaya jasa produksinya.</p></div>{% if request.user.role == 'purchasing' %}<a class="button primary" href="{% url 'cmt_receipt_new' %}">Tambah Penerimaan</a>{% endif %}</div>
+{% include 'partials/cmt_tabs.html' %}
+<form method="get" class="payment-filters" aria-label="Filter tanggal terima">{% include 'partials/cmt_form_fields.html' %}<button class="button primary" type="submit">Terapkan</button><a href="{% url 'cmt_receipts' %}">Reset</a></form>
+<section class="panel"><div class="table-wrap"><table><thead><tr><th>Tanggal terima</th><th>Produk</th><th>CMT</th><th class="num">Qty</th><th class="num">Harga per pcs</th><th class="num">Total biaya</th><th>Status</th><th>Aksi</th></tr></thead><tbody>
+{% for row in page_obj %}<tr><td>{{ row.date|date:'d M Y' }}</td><td>{{ row.product.name }}</td><td>{{ row.cmt.name }}</td><td class="num">{{ row.quantity|indo }} pcs</td><td class="num">Rp {{ row.price|indo }}</td><td class="num">Rp {{ row.total|indo }}</td><td>{% if row.cancelled_at %}<span class="status">Dibatalkan</span><small class="cell-note">{{ row.cancellation_reason }} · {{ row.cancelled_by.username }}</small>{% elif row.billed %}<span class="status">Ditagihkan</span>{% for item in row.active_items %}<small class="cell-note"><a href="{% url 'cmt_bill_detail' item.bill_id %}">{{ item.bill.number }}</a></small>{% endfor %}{% else %}<span class="status">Belum Ditagihkan</span>{% endif %}</td>
+<td>{% if request.user.role == 'purchasing' and not row.cancelled_at and not row.billed %}<a href="{% url 'cmt_receipt_edit' row.pk %}">Ubah</a><details><summary>Batalkan</summary><form method="post" action="{% url 'cmt_receipt_cancel' row.pk %}" data-submit-form>{% csrf_token %}<div class="field"><label for="reason-{{ row.pk }}">Alasan pembatalan</label><textarea id="reason-{{ row.pk }}" name="reason" maxlength="4000" required></textarea></div><button class="button small danger" type="submit">Batalkan penerimaan</button></form></details>{% else %}—{% endif %}</td></tr>
+{% empty %}<tr><td colspan="8" class="empty">Tidak ada penerimaan yang sesuai dengan filter ini.</td></tr>{% endfor %}
+</tbody></table></div></section>{% include 'partials/cmt_pagination.html' %}
+{% endblock %}

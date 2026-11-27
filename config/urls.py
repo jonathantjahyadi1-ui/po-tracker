@@ -1,6 +1,6 @@
 from django.urls import path
 
-from tracking import defect_views, payment_views, views
+from tracking import cmt_views, defect_views, payment_views, views
 
 urlpatterns = [
     path('healthz/', views.health, name='health'),
@@ -9,6 +9,7 @@ urlpatterns = [
     path('', views.dashboard, name='dashboard'),
     path('master/', views.master_page, name='master'),
     path('master/pemakaian-paten/', views.material_usage_page, name='material_usage'),
+    path('master/tarif-cmt/', cmt_views.rate_list, name='cmt_rates'),
     path('vendor/', views.vendor_list, name='vendor_list'),
     path('vendor/<int:pk>/', views.vendor_detail, name='vendor_detail'),
     path('invoice/baru/', views.invoice_edit, name='invoice_new'),
@@ -42,6 +43,24 @@ urlpatterns = [
     path('payment/bukti/<int:pk>/', payment_views.payment_proof, name='payment_proof'),
     path('payment/<int:pk>/', payment_views.payment_detail, name='payment_detail'),
     path('payment/<int:pk>/bayar/', payment_views.payment_create, name='payment_create'),
+    path('payment-cmt/', cmt_views.bill_list, name='cmt_bills'),
+    path('payment-cmt/histori/', cmt_views.bill_list, {'history': True}, name='cmt_history'),
+    path('payment-cmt/penerimaan/', cmt_views.receipt_list, name='cmt_receipts'),
+    path('payment-cmt/penerimaan/baru/', cmt_views.receipt_edit, name='cmt_receipt_new'),
+    path('payment-cmt/penerimaan/tarif/', cmt_views.receipt_price, name='cmt_receipt_price'),
+    path('payment-cmt/penerimaan/<int:pk>/ubah/', cmt_views.receipt_edit, name='cmt_receipt_edit'),
+    path(
+        'payment-cmt/penerimaan/<int:pk>/batalkan/',
+        cmt_views.receipt_cancel,
+        name='cmt_receipt_cancel',
+    ),
+    path('payment-cmt/tagihan/baru/', cmt_views.bill_create, name='cmt_bill_new'),
+    path('payment-cmt/tagihan/<int:pk>/', cmt_views.bill_detail, name='cmt_bill_detail'),
+    path('payment-cmt/tagihan/<int:pk>/batalkan/', cmt_views.bill_cancel, name='cmt_bill_cancel'),
+    path(
+        'payment-cmt/tagihan/<int:pk>/bayar/', cmt_views.payment_create, name='cmt_payment_create'
+    ),
+    path('payment-cmt/bukti/<int:pk>/', cmt_views.payment_proof, name='cmt_payment_proof'),
 ]
 handler403 = views.forbidden
 handler404 = views.not_found

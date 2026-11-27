@@ -1,0 +1,4 @@
+{% load tracker %}
+<div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Nama Produk</th><th class="num">Qty (pcs)</th><th class="num">Harga per pcs</th><th class="num">Total Biaya</th></tr></thead><tbody>
+{% for item in items %}<tr><td>{{ item.date|date:'d M Y' }}</td><td>{% if item.product_name %}{{ item.product_name }}{% else %}{{ item.product.name }}{% endif %}</td><td class="num">{{ item.quantity|indo }}</td><td class="num">Rp {{ item.price|indo }}</td><td class="num">Rp {{ item.total|indo }}</td></tr>{% endfor %}
+</tbody></table></div>
