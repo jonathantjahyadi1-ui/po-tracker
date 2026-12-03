@@ -30,7 +30,9 @@ class InvoiceForm(forms.Form):
     vendor = forms.CharField(label='Vendor', max_length=160)
     nomor = forms.CharField(label='No. invoice', max_length=80)
     surat_jalan = forms.CharField(label='Surat jalan', max_length=80, required=False)
-    tanggal = forms.DateField(label='Tanggal', widget=forms.DateInput(attrs={'type': 'date'}))
+    tanggal = forms.DateField(
+        label='Tanggal', widget=forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d')
+    )
     total_rp = MoneyField(label='Total tagihan (Rp)')
     invoice_file = forms.FileField(
         label='File invoice',

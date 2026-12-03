@@ -393,6 +393,18 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       if (invalid) { event.preventDefault(); invalid.focus(); invalid.reportValidity(); }
     });
+    invoiceForm.addEventListener('formdata', ({formData}) => {
+      // Keep roll inputs within Django's multipart field limit, even for bulk edits.
+      const edits = {};
+      invoiceForm.querySelectorAll('.roll-edit-table tbody tr').forEach(row => {
+        const inputs = [...row.querySelectorAll('input[name^="existing-"]')];
+        if (inputs.some(input => !input.readOnly && input.value !== input.dataset.originalValue)) {
+          inputs.forEach(input => { edits[input.name] = input.value; });
+        }
+        inputs.forEach(input => formData.delete(input.name));
+      });
+      if (Object.keys(edits).length) formData.set('roll_edits', JSON.stringify(edits));
+    });
     invoiceForm.addEventListener('input', event => {
       if (!event.target.closest('[data-yard-grid]')) event.target.setCustomValidity?.('');
       if (event.target.closest('.roll-edit-table')) updateInvoiceSummary();

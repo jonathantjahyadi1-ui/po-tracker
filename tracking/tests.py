@@ -587,6 +587,46 @@ class WorkflowTests(TestCase):
             ('Produk historis', Decimal('1.70'), 'Audit lama', self.today),
         )
 
+    def test_large_invoice_total_and_roll_edits_survive_validation(self):
+        self.client.force_login(self.user)
+        invoice = self.make_invoice('INV-LARGE', yards=[Decimal('80.123456')] * 250)
+        roll = invoice.roll_set.order_by('pk').first()
+        url = reverse('invoice_edit', args=[invoice.pk])
+        self.assertContains(
+            self.client.get(url), f'name="tanggal" value="{invoice.tanggal.isoformat()}"'
+        )
+        data = {
+            'vendor': invoice.vendor.name,
+            'nomor': invoice.nomor,
+            'tanggal': invoice.tanggal.isoformat(),
+            'total_rp': '2.000.000,50',
+            'existing': '1',
+            'group_count': '0',
+        }
+        self.assertEqual(self.client.post(url, data).status_code, 302)
+        invoice.refresh_from_db()
+        self.assertEqual(invoice.total_rp, Decimal('2000000.50'))
+        self.assertEqual(invoice.roll_set.filter(yard=Decimal('80.123456')).count(), 250)
+
+        data['roll_edits'] = json.dumps(
+            {f'existing-{roll.pk}-color': 'Blue', f'existing-{roll.pk}': '80,123456'}
+        )
+        data['total_rp'] = '0'
+        response = self.client.post(url, data)
+        self.assertContains(response, 'Total tagihan wajib lebih besar dari nol.')
+        self.assertContains(response, 'value="Blue" data-original-value="Cream"')
+        self.assertContains(response, 'value="80,123456" data-original-value="80,123456"')
+        roll.refresh_from_db()
+        self.assertEqual(roll.color.name, 'Cream')
+
+        data['total_rp'] = '3.000.000'
+        self.assertEqual(self.client.post(url, data).status_code, 302)
+        invoice.refresh_from_db()
+        roll.refresh_from_db()
+        self.assertEqual(invoice.total_rp, Decimal('3000000.00'))
+        self.assertEqual((roll.color.name, roll.yard), ('Blue', Decimal('80.123456')))
+        self.assertEqual(invoice.roll_set.count(), 250)
+
     def test_invoice_edit_append_request_replay_does_not_duplicate_rolls(self):
         self.client.force_login(self.user)
         payload = {

@@ -696,6 +696,23 @@ def invoice_yard_preview(request):
     )
 
 
+def posted_roll_edits(post):
+    packed = post.get('roll_edits')
+    if packed is None:
+        return {key: value for key, value in post.items() if key.startswith('existing-')}
+    try:
+        edits = json.loads(packed)
+    except (ValueError, RecursionError):
+        raise ValidationError('Perubahan roll tidak valid.') from None
+    if not isinstance(edits, dict) or any(
+        not re.fullmatch(r'existing-\d+(?:-(?:material|color|lokasi))?', key)
+        or not isinstance(value, str)
+        for key, value in edits.items()
+    ):
+        raise ValidationError('Perubahan roll tidak valid.')
+    return edits
+
+
 @access('purchasing')
 def invoice_edit(request, pk=None):
     invoice = get_object_or_404(Invoice, pk=pk) if pk else None
@@ -732,23 +749,30 @@ def invoice_edit(request, pk=None):
             form.fields[key].widget.attrs['readonly'] = True
         form.fields['invoice_file'].widget.attrs['disabled'] = True
     draft_error = None
+    submitted_rolls = {}
     try:
         input_groups = draft_groups(request) if request.method == 'POST' else []
     except ValidationError as error:
         input_groups = draft_groups(request, process_details=False)
         draft_error = error
+    if request.method == 'POST':
+        try:
+            submitted_rolls = posted_roll_edits(request.POST)
+        except ValidationError as error:
+            draft_error = draft_error or error
     locked_metadata = any(roll.status != 'tersedia' or roll.alokasi_id for roll in existing)
     if locked_metadata:
         for key in ('nomor', 'tanggal'):
             form.fields[key].widget.attrs['readonly'] = True
     for roll in existing:
         prefix = f'existing-{roll.pk}'
-        roll.edit_material = request.POST.get(f'{prefix}-material', roll.material.name)
-        roll.edit_color = request.POST.get(f'{prefix}-color', roll.color.name)
-        roll.edit_lokasi = request.POST.get(
+        roll.original_yard = format(roll.yard.normalize(), 'f').replace('.', ',')
+        roll.edit_material = submitted_rolls.get(f'{prefix}-material', roll.material.name)
+        roll.edit_color = submitted_rolls.get(f'{prefix}-color', roll.color.name)
+        roll.edit_lokasi = submitted_rolls.get(
             f'{prefix}-lokasi', roll.lokasi.name if roll.lokasi_id else ''
         )
-        roll.edit_yard = request.POST.get(prefix, str(roll.yard))
+        roll.edit_yard = submitted_rolls.get(prefix, roll.original_yard)
     if request.method == 'POST':
         write_only(request)
         try:
@@ -761,11 +785,7 @@ def invoice_edit(request, pk=None):
                 invoice_data = {
                     **form.cleaned_data,
                     'request_id': request.POST.get('request_id') or None,
-                    'existing_roll_input': {
-                        key: value
-                        for key, value in request.POST.items()
-                        if key.startswith('existing-')
-                    },
+                    'existing_roll_input': submitted_rolls,
                 }
                 saved = simpan_invoice(invoice_data, groups, request.user, invoice)
             messages.success(request, 'Invoice tersimpan.')
