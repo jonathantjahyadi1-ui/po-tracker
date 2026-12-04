@@ -599,13 +599,13 @@ class WorkflowTests(TestCase):
             'vendor': invoice.vendor.name,
             'nomor': invoice.nomor,
             'tanggal': invoice.tanggal.isoformat(),
-            'total_rp': '2.000.000,50',
+            'total_rp': '984.306.393,600',
             'existing': '1',
             'group_count': '0',
         }
         self.assertEqual(self.client.post(url, data).status_code, 302)
         invoice.refresh_from_db()
-        self.assertEqual(invoice.total_rp, Decimal('2000000.50'))
+        self.assertEqual(invoice.total_rp, Decimal('984306393.60'))
         self.assertEqual(invoice.roll_set.filter(yard=Decimal('80.123456')).count(), 250)
 
         data['roll_edits'] = json.dumps(

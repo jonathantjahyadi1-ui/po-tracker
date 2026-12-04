@@ -103,7 +103,7 @@ class PaymentTests(TestCase):
         self.assertEqual(Invoice.objects.count(), 1)
 
     def test_new_invoice_requires_positive_total_and_grouped_money(self):
-        for value in ('0', '-1', '', 'NaN', '1.234.56', 1.5):
+        for value in ('0', '-1', '', 'NaN', '1.234.56', '984.306.393,601', 1.5):
             with self.subTest(value=value), self.assertRaises(ValidationError):
                 simpan_invoice(
                     dict(self.metadata, total_rp=value, request_id=uuid4().hex),
@@ -401,12 +401,13 @@ class PaymentTests(TestCase):
 
     def test_form_success_and_retries_do_not_duplicate(self):
         self.client.force_login(self.director)
-        data = self.post_data()
+        data = self.post_data(amount='984.306.393,600')
         self.assertEqual(self.client.post(self.create_url, data).status_code, 302)
         data['proof'] = proof()
         self.assertEqual(self.client.post(self.create_url, data).status_code, 302)
         self.assertEqual(InvoicePayment.objects.count(), 1)
         payment = InvoicePayment.objects.get()
+        self.assertEqual(payment.amount, Decimal('984306393.60'))
         response = self.client.get(reverse('payment_proof', args=[payment.pk]))
         self.assertEqual(response.content, PROOF)
         self.assertTrue(response['Content-Disposition'].startswith('inline'))

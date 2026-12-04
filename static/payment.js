@@ -8,13 +8,13 @@ document.addEventListener('DOMContentLoaded', () => {
   const warning = form.querySelector('[data-payment-warning]');
   const cents = raw => {
     let value = String(raw).trim();
-    if (/^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(value)) {
+    if (/^\d{1,3}(\.\d{3})+(,\d{1,2}0?)?$/.test(value)) {
       value = value.replaceAll('.', '').replace(',', '.');
-    } else if (/^\d+([.,]\d{1,2})?$/.test(value)) {
+    } else if (/^\d+([.,]\d{1,2}0?)?$/.test(value)) {
       value = value.replace(',', '.');
     } else return null;
     const [whole, fraction = ''] = value.split('.');
-    return BigInt(whole) * 100n + BigInt(fraction.padEnd(2, '0'));
+    return BigInt(whole) * 100n + BigInt(fraction.slice(0, 2).padEnd(2, '0'));
   };
   const rupiah = value => {
     const whole = (value / 100n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');

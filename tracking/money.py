@@ -13,9 +13,9 @@ def parse_money(value):
         amount = Decimal(value)
     elif isinstance(value, str):
         raw = value.strip()
-        if re.fullmatch(r'\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?', raw):
+        if re.fullmatch(r'\d{1,3}(?:\.\d{3})+(?:,\d{1,3})?', raw):
             raw = raw.replace('.', '').replace(',', '.')
-        elif re.fullmatch(r'\d+(?:[.,]\d{1,2})?', raw):
+        elif re.fullmatch(r'\d+(?:[.,]\d{1,3})?', raw):
             raw = raw.replace(',', '.')
         else:
             raise ValidationError('Isi nominal rupiah yang valid, misalnya 500.000.000.')
