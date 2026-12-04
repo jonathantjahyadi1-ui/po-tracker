@@ -2,15 +2,14 @@ from decimal import Decimal
 
 from django import template
 
+from tracking.money import format_money
+
 register = template.Library()
 
 
 @register.filter
-def indo(value):
-    if value is None:
-        return '0,00'
-    text = f'{Decimal(value):,.2f}'
-    return text.replace(',', '_').replace('.', ',').replace('_', '.')
+def indo(value, decimal_places=2):
+    return format_money(Decimal(0 if value is None else value), decimal_places)
 
 
 @register.filter

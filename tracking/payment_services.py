@@ -236,7 +236,7 @@ def record_payment(invoice, data, user):
         raise ValidationError('Posisi pembayaran invoice ini perlu direkonsiliasi terlebih dahulu.')
     if kind == InvoicePayment.Kind.LUNAS and (seen != summary.remaining or amount != seen):
         raise ValidationError(
-            f'Sisa tagihan terbaru Rp {format_money(summary.remaining)}. '
+            f'Sisa tagihan terbaru Rp {format_money(summary.remaining, 3)}. '
             'Tinjau ulang nominal dan bukti, lalu buka ulang form pembayaran.',
             code='conflict',
         )
@@ -244,7 +244,7 @@ def record_payment(invoice, data, user):
         raise ValidationError('Invoice sudah Paid dan tidak menerima pembayaran tambahan.')
     if amount > summary.remaining:
         raise ValidationError(
-            f'Nominal melebihi sisa tagihan terbaru Rp {format_money(summary.remaining)}. '
+            f'Nominal melebihi sisa tagihan terbaru Rp {format_money(summary.remaining, 3)}. '
             'Tinjau ulang pembayaran.',
             code='conflict',
         )
@@ -268,5 +268,5 @@ def record_payment(invoice, data, user):
         if previous:
             return previous
         raise
-    log(user, 'pembayaran invoice', invoice.nomor, f'{kind}: Rp {format_money(amount)}')
+    log(user, 'pembayaran invoice', invoice.nomor, f'{kind}: Rp {format_money(amount, 3)}')
     return payment

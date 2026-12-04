@@ -272,7 +272,7 @@ class PaymentTests(TestCase):
 
     def test_stale_lunas_rejects_without_changing_agreed_amount(self):
         self.pay()
-        with self.assertRaisesMessage(ValidationError, '500.000.000,00'):
+        with self.assertRaisesMessage(ValidationError, '500.000.000,000'):
             self.pay('1.000.000.000', 'lunas')
         with self.assertRaises(ValidationError):
             self.pay('100', 'lunas', seen='500.000.000')
@@ -280,7 +280,7 @@ class PaymentTests(TestCase):
 
     def test_stale_lunas_after_another_payment_finishes_invoice_shows_latest_zero(self):
         self.pay('1.000.000.000')
-        with self.assertRaisesMessage(ValidationError, 'Sisa tagihan terbaru Rp 0,00'):
+        with self.assertRaisesMessage(ValidationError, 'Sisa tagihan terbaru Rp 0,000'):
             self.pay('1.000.000.000', 'lunas')
         self.assertEqual(InvoicePayment.objects.count(), 1)
 
@@ -392,7 +392,7 @@ class PaymentTests(TestCase):
         data = self.post_data(amount='1.000.000.000', kind='lunas')
         response = self.client.post(self.create_url, data)
         self.assertEqual(response.status_code, 409)
-        self.assertContains(response, '500.000.000,00', status_code=409)
+        self.assertContains(response, '500.000.000,000', status_code=409)
         self.assertEqual(response.context['form']['amount'].value(), '1.000.000.000')
         data.update(amount='0', proof=proof())
         response = self.client.post(self.create_url, data)
@@ -408,6 +408,13 @@ class PaymentTests(TestCase):
         self.assertEqual(InvoicePayment.objects.count(), 1)
         payment = InvoicePayment.objects.get()
         self.assertEqual(payment.amount, Decimal('984306393.60'))
+        detail = self.client.get(reverse('payment_detail', args=[self.invoice.pk]))
+        self.assertContains(detail, '<td class="num">Rp 984.306.393,600</td>', html=True)
+        self.assertContains(self.client.get(reverse('payment_list')), 'Rp 984.306.393,600')
+        workbook = self.workbook()
+        nominal = workbook['Riwayat Pembayaran']['H6']
+        self.assertEqual((nominal.value, nominal.number_format), (984306393.6, '#,##0.000'))
+        workbook.close()
         response = self.client.get(reverse('payment_proof', args=[payment.pk]))
         self.assertEqual(response.content, PROOF)
         self.assertTrue(response['Content-Disposition'].startswith('inline'))
@@ -515,7 +522,7 @@ class PaymentTests(TestCase):
         self.client.force_login(self.director)
         response = self.client.get(self.create_url)
         self.assertEqual(response.context['form']['payment_date'].value(), self.today)
-        self.assertContains(response, '1.000.000.000,00')
+        self.assertContains(response, 'value="1.000.000.000,000"')
         self.assertContains(response, 'readonly')
         for value in ('500.000.000', '500000000.00', '500.000.000,00'):
             self.assertEqual(parse_money(value), Decimal('500000000.00'))

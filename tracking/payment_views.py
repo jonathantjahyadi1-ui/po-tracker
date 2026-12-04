@@ -21,6 +21,7 @@ from openpyxl.styles import Font, PatternFill
 
 from .forms import PaymentForm
 from .models import Invoice, InvoiceAttachment, InvoicePayment
+from .money import format_money
 from .payment_services import (
     payment_queryset,
     payment_summary,
@@ -34,6 +35,7 @@ STATUSES = [
     ('paid', 'Paid'),
     ('reconciliation', 'Perlu rekonsiliasi'),
 ]
+PAYMENT_MONEY_FORMAT = '#,##0.000'
 
 
 def payment_access(view):
@@ -145,13 +147,16 @@ def payment_create(request, pk):
     ):
         messages.error(request, 'Invoice ini belum dapat menerima pembayaran atau sudah Paid.')
         return redirect('payment_detail', pk=pk)
+    remaining_amount = (
+        format_money(summary.remaining, 3) if summary.remaining is not None else None
+    )
     form = PaymentForm(
         request.POST if request.method == 'POST' else None,
         request.FILES if request.method == 'POST' else None,
         initial={
             'kind': 'lunas',
-            'amount': summary.remaining,
-            'remaining_seen': summary.remaining,
+            'amount': remaining_amount,
+            'remaining_seen': remaining_amount,
             'request_id': uuid4().hex,
         },
     )
@@ -225,7 +230,7 @@ def style_sheet(sheet, money_columns, date_columns):
         cell.fill = PatternFill('solid', fgColor='1C6B50')
     for row in sheet.iter_rows(min_row=6):
         for column in money_columns:
-            row[column - 1].number_format = '#,##0.00'
+            row[column - 1].number_format = PAYMENT_MONEY_FORMAT
         for column in date_columns:
             row[column - 1].number_format = 'dd/mm/yyyy'
     for column in sheet.columns:
@@ -350,11 +355,13 @@ def payment_export(request):
             cell = history.cell(history.max_row, 10)
             cell.hyperlink = proof_url
             cell.style = 'Hyperlink'
-    style_sheet(recap, (5, 6, 7, 8), (4, 10))
+    style_sheet(recap, (5, 6, 7), (4, 10))
     style_sheet(history, (8,), (5,))
+    for row in recap.iter_rows(min_row=6):
+        row[7].number_format = '#,##0.00'
     for row in history.iter_rows(min_row=6):
         row[5].number_format = 'dd/mm/yyyy hh:mm:ss'
-    add_adjustment_sheets(workbook, invoices)
+    add_adjustment_sheets(workbook, invoices, money_format=PAYMENT_MONEY_FORMAT)
     output = BytesIO()
     workbook.save(output)
     workbook.close()

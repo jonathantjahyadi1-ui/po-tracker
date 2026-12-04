@@ -41,7 +41,7 @@ def load_adjustments(invoices):
         )
 
 
-def add_adjustment_sheets(workbook, invoices):
+def add_adjustment_sheets(workbook, invoices, *, money_format='#,##0.00'):
     from .payment_views import append_record
 
     if not any(invoice.export_bs or invoice.export_refunds for invoice in invoices):
@@ -178,7 +178,7 @@ def add_adjustment_sheets(workbook, invoices):
         sheet.auto_filter.ref = sheet.dimensions
         for row in sheet.iter_rows(min_row=2):
             for col in money_columns:
-                row[col - 1].number_format = '#,##0.00'
+                row[col - 1].number_format = money_format
             for col in date_columns:
                 row[col - 1].number_format = 'dd/mm/yyyy'
         for column in sheet.columns:

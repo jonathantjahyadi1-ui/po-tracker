@@ -18,7 +18,8 @@ document.addEventListener('DOMContentLoaded', () => {
   };
   const rupiah = value => {
     const whole = (value / 100n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-    return `${whole},${(value % 100n).toString().padStart(2, '0')}`;
+    const fraction = (value % 100n).toString().padStart(2, '0');
+    return `${whole},${fraction}0`;
   };
   const remaining = cents(form.dataset.remaining);
   const preview = () => {

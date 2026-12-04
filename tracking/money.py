@@ -33,5 +33,5 @@ def parse_money(value):
     return normalized
 
 
-def format_money(value):
-    return f'{value:,.2f}'.replace(',', '_').replace('.', ',').replace('_', '.')
+def format_money(value, decimal_places=2):
+    return f'{value:,.{decimal_places}f}'.replace(',', '_').replace('.', ',').replace('_', '.')

@@ -13,7 +13,7 @@
     <div class="field"><label for="{{ form.payment_date.id_for_label }}">{{ form.payment_date.label }}</label>{{ form.payment_date }}{{ form.payment_date.errors }}<p class="field-help">Tanggal awal mengikuti hari ini di Asia/Jakarta.</p></div>
     <div class="field"><label for="{{ form.proof.id_for_label }}">{{ form.proof.label }}</label>{{ form.proof }}{{ form.proof.errors }}<p class="field-help">PDF, JPG, JPEG, atau PNG. Maksimal 5 MB.</p></div>
   </div>
-  <div class="payment-preview section-gap" aria-live="polite"><span>Sisa sebelum: <strong>{% if summary.remaining != None %}Rp {{ summary.remaining|indo }}{% else %}Belum terverifikasi{% endif %}</strong></span><span>Sisa setelah: <strong data-payment-after>—</strong></span></div>
+  <div class="payment-preview section-gap" aria-live="polite"><span>Sisa sebelum: <strong>{% if summary.remaining != None %}Rp {{ summary.remaining|indo:3 }}{% else %}Belum terverifikasi{% endif %}</strong></span><span>Sisa setelah: <strong data-payment-after>—</strong></span></div>
   <p class="field-help" data-payment-warning role="status"></p>
   <div class="row-actions section-gap"><button class="button primary" type="submit">Simpan pembayaran</button><a class="button" href="{% url 'payment_detail' invoice.pk %}">Batal</a></div>
 </form>

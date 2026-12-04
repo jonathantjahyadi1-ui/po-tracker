@@ -503,7 +503,7 @@ class DefectTests(TestCase):
         self.assertEqual(response.status_code, 302)
         response = self.client.get(reverse('payment_detail', args=[self.invoice.pk]))
         self.assertContains(response, 'Refund diterima sebagian')
-        self.assertContains(response, '3.000.000,00')
+        self.assertContains(response, '3.000.000,000')
 
     def test_payment_filters_badges_views_and_exports_consistent_and_read_only(self):
         self.pay(100000000)
